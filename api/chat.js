@@ -1,6 +1,6 @@
 const ALLOWED_MODELS = new Set([
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
 ]);
 
 export default async function handler(req, res) {
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   try {
     const {
       contents,
-      model = "gemini-2.5-flash-lite",
+      model = "gemini-3.5-flash-lite",
       systemInstruction,
       useSearch = false,
     } = req.body || {};
@@ -60,6 +60,7 @@ export default async function handler(req, res) {
     }
 
     const candidate = data?.candidates?.[0];
+
     const text =
       candidate?.content?.parts
         ?.map((part) => part.text || "")
