@@ -1,38 +1,55 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" id="htmlTag">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>نَبراس AI</title>
 <style>
-body { font-family: system-ui, sans-serif; background: #212121; color: #ececec; margin: 0; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-.brand { font-weight: bold; font-size: 1.1rem; color: #fff; }
-.top-btns { display: flex; gap: 10px; align-items: center; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, sans-serif; background: #212121; color: #ececec; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2f2f2f; }
+.brand { font-weight: 700; font-size: 1.1rem; color: #fff; }
+.btns { display: flex; gap: 8px; }
 button { cursor: pointer; border: none; font-family: inherit; }
-.new-btn { background: transparent; color: #b4b4b4; font-size: 1.4rem; }
-.avatar { width: 32px; height: 32px; border-radius: 50%; background: #10a37f; color: #fff; font-weight: bold; }
-#chat { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+.icon-btn { background: #2f2f2f; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; }
+.av-btn { background: #10a37f; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-weight: bold; }
+
+/* لوحة الإعدادات المدمجة داخل الصفحة */
+#setupBox { background: #2a2a2a; padding: 14px 18px; display: none; flex-direction: column; gap: 10px; border-bottom: 1px solid #3f3f3f; }
+#setupBox.open { display: flex; }
+#setupBox input { background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
+#setupBox button { background: #10a37f; color: #fff; padding: 10px; border-radius: 10px; font-weight: bold; }
+
+#chat { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .welcome { margin: auto; text-align: center; max-width: 400px; }
-.sparkle { font-size: 2rem; color: #10a37f; margin-bottom: 10px; }
-.intro { color: #10a37f; font-size: 1rem; margin-bottom: 8px; }
-.title { font-size: 1.3rem; font-weight: bold; color: #fff; }
-.msg { padding: 12px 16px; border-radius: 18px; max-width: 80%; line-height: 1.6; white-space: pre-wrap; }
-.user { background: #2f2f2f; align-self: flex-start; }
-.ai { color: #ececec; align-self: flex-end; }
-.input-bar { padding: 12px 16px 20px; display: flex; gap: 8px; background: #212121; }
-input { flex: 1; background: #2f2f2f; border: none; color: #fff; padding: 12px 16px; border-radius: 24px; font-size: 1rem; outline: none; }
-.send { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #000; font-weight: bold; font-size: 1.1rem; }
+.sparkle { font-size: 2rem; color: #10a37f; margin-bottom: 8px; }
+.intro { color: #10a37f; font-size: 1rem; margin-bottom: 6px; font-weight: 500; }
+.title { font-size: 1.3rem; font-weight: 600; color: #fff; }
+.msg { padding: 12px 16px; border-radius: 18px; max-width: 82%; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; }
+.user { background: #2f2f2f; align-self: flex-start; border-bottom-right-radius: 4px; }
+.ai { color: #ececec; align-self: flex-end; background: #282828; border-bottom-left-radius: 4px; }
+
+.bar { padding: 10px 14px 20px; display: flex; gap: 8px; background: #212121; }
+.bar input { flex: 1; background: #2f2f2f; border: none; color: #fff; padding: 12px 16px; border-radius: 24px; font-size: 1rem; outline: none; }
+.send { width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #000; font-weight: bold; font-size: 1.2rem; flex-shrink: 0; }
 </style>
 </head>
 <body>
+
 <header>
   <div class="brand">نَبراس AI</div>
-  <div class="top-btns">
-    <button class="new-btn" onclick="location.reload()">＋</button>
-    <button class="avatar" id="av" onclick="setupUser()">؟</button>
+  <div class="btns">
+    <button class="icon-btn" onclick="clearChat()">＋</button>
+    <button class="av-btn" id="avBtn" onclick="toggleSetup()">؟</button>
   </div>
 </header>
+
+<div id="setupBox">
+  <input type="text" id="nameInp" placeholder="اكتب اسمك هنا (مثال: سليمان)">
+  <input type="text" id="keyInp" placeholder="الصق مفتاح Gemini API هنا">
+  <button onclick="saveData()">حفظ وإغلاق</button>
+</div>
+
 <div id="chat">
   <div class="welcome" id="wel">
     <div class="sparkle">✦</div>
@@ -40,43 +57,57 @@ input { flex: 1; background: #2f2f2f; border: none; color: #fff; padding: 12px 1
     <div class="title" id="wTitle">ما الذي يدور في بالك اليوم؟</div>
   </div>
 </div>
-<div class="input-bar">
-  <input type="text" id="inp" placeholder="اسأل نَبراس أي شيء...">
-  <button class="send" onclick="ask()">↑</button>
+
+<div class="bar">
+  <input type="text" id="msgInp" placeholder="اسأل نَبراس أي شيء...">
+  <button class="send" onclick="sendMsg()">↑</button>
 </div>
+
 <script>
-let uName = localStorage.getItem('n_name') || '';
-let apiKey = localStorage.getItem('gemini_key') || '';
-let prevId = null;
+let uName = localStorage.getItem('nb_name') || '';
+let apiKey = localStorage.getItem('nb_key') || '';
 
-function updateWelcome() {
+function refreshUI() {
+  document.getElementById('nameInp').value = uName;
+  document.getElementById('keyInp').value = apiKey;
   if (uName) {
-    document.getElementById('av').innerText = uName.charAt(0).toUpperCase();
-    document.getElementById('wTitle').innerText = 'أهلاً بك يا ' + uName + '، ما الذي يدور في بالك اليوم؟';
+    document.getElementById('avBtn').innerText = uName.charAt(0);
+    const wt = document.getElementById('wTitle');
+    if (wt) wt.innerText = 'أهلاً بك يا ' + uName + '، ما الذي يدور في بالك اليوم؟';
+  }
+  if (!uName || !apiKey) {
+    document.getElementById('setupBox').classList.add('open');
   }
 }
-updateWelcome();
+refreshUI();
 
-function setupUser() {
-  const n = prompt('أدخل اسمك (ليظهر في حسابك):', uName);
-  if (n !== null && n.trim()) {
-    uName = n.trim();
-    localStorage.setItem('n_name', uName);
-    updateWelcome();
-  }
-  const k = prompt('أدخل مفتاح Gemini API الخاص بك:', apiKey);
-  if (k !== null && k.trim()) {
-    apiKey = k.trim();
-    localStorage.setItem('gemini_key', apiKey);
-  }
+function toggleSetup() {
+  document.getElementById('setupBox').classList.toggle('open');
 }
 
-async function ask() {
-  const inp = document.getElementById('inp');
+function saveData() {
+  uName = document.getElementById('nameInp').value.trim();
+  apiKey = document.getElementById('keyInp').value.trim();
+  localStorage.setItem('nb_name', uName);
+  localStorage.setItem('nb_key', apiKey);
+  document.getElementById('setupBox').classList.remove('open');
+  refreshUI();
+}
+
+function clearChat() {
+  document.getElementById('chat').innerHTML = '<div class="welcome" id="wel"><div class="sparkle">✦</div><div class="intro">مرحباً، أنا نَبراس ومطوري هو سليمان كريري</div><div class="title" id="wTitle">' + (uName ? 'أهلاً بك يا ' + uName + '، ما الذي يدور في بالك اليوم؟' : 'ما الذي يدور في بالك اليوم؟') + '</div></div>';
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('msgInp');
   const txt = inp.value.trim();
   if (!txt) return;
-  if (!uName || !apiKey) setupUser();
-  if (!apiKey) return;
+
+  if (!apiKey) {
+    document.getElementById('setupBox').classList.add('open');
+    alert('الرجاء لصق مفتاح API في الأعلى أولاً ثم الضغط على حفظ');
+    return;
+  }
 
   const wel = document.getElementById('wel');
   if (wel) wel.remove();
@@ -95,23 +126,20 @@ async function ask() {
   chat.scrollTop = chat.scrollHeight;
 
   const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-  const sys = 'أنت نَبراس، مساعد ذكي ومطورك هو سليمان كريري. اسم المستخدم ' + uName + '. أجب بوضوح:\n';
-  const body = { model: 'gemini-3.5-flash-lite', input: prevId ? txt : (sys + txt) };
-  if (prevId) body.previous_interaction_id = prevId;
+  const url = 'https://' + host + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey;
+  const promptText = 'أنت نَبراس، مساعد ذكي ومطورك هو سليمان كريري. ' + (uName ? 'اسم المستخدم هو ' + uName + '. ' : '') + 'أجب بوضوح:\n' + txt;
 
   try {
-    const r = await fetch('https://' + host + '/v1beta/interactions', {
+    const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey, 'Api-Revision': '2026-05-20' },
-      body: JSON.stringify(body)
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
     });
-    const d = await r.json();
-    if (d.error) aDiv.innerText = 'خطأ: ' + d.error.message;
-    else {
-      if (d.id) prevId = d.id;
-      const step = d.steps?.find(s => s.type === 'model_output');
-      const part = step?.content?.find(c => c.type === 'text');
-      aDiv.innerText = part?.text || 'لم يصل رد.';
+    const data = await res.json();
+    if (data.error) {
+      aDiv.innerText = 'خطأ: ' + data.error.message;
+    } else {
+      aDiv.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'لم يصل رد.';
     }
   } catch (e) {
     aDiv.innerText = 'خطأ اتصال: ' + e.message;
