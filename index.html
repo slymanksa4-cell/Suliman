@@ -2,59 +2,100 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>نَبراس AI</title>
+<script src="https://google.com" async defer></script>
 <style>
-body{font-family:system-ui,sans-serif;background:#212121;color:#fff;margin:0;display:flex;flex-direction:column;height:100dvh}
-header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;background:#181818;border-bottom:1px solid #2c2c2c}
-#setup{background:#2a2a2a;padding:14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #3c3c3c}
-#setup input,#bar input{padding:11px 14px;border-radius:12px;border:1px solid #3c3c3c;background:#141414;color:#fff;font-size:16px;outline:none}
-#setup button{padding:11px;border-radius:12px;border:none;background:#10a37f;color:#fff;font-weight:bold;cursor:pointer}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{padding:12px 16px;border-radius:18px;max-width:82%;line-height:1.6;white-space:pre-wrap;word-wrap:break-word}
-.u{background:#2f2f2f;align-self:flex-start;border-bottom-right-radius:4px}
-.a{background:#262626;border:1px solid #333;align-self:flex-end;border-bottom-left-radius:4px}
-#bar{padding:12px 14px 20px;display:flex;gap:8px;background:#212121}
-#bar input{flex:1;border-radius:24px;background:#2f2f2f;border:none}
-#bar button{width:42px;height:42px;border-radius:50%;border:none;background:#fff;color:#000;font-weight:bold;font-size:18px;cursor:pointer}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#141414;color:#f3f4f6;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:#141414}
+.brand{font-weight:700;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:6px}
+.brand span{font-size:0.75rem;background:#262626;color:#a3a3a3;padding:2px 8px;border-radius:12px}
+.actions{display:flex;align-items:center;gap:10px}
+.btn-new{width:34px;height:34px;border-radius:50%;border:1px solid #2a2a2a;background:#1f1f1f;color:#d4d4d4;font-size:1.2rem;cursor:pointer}
+.btn-av{width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#10a37f,#059669);color:#fff;font-weight:700;font-size:0.9rem;cursor:pointer;overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center}
+.btn-av img{width:100%;height:100%;object-fit:cover}
+#setup{background:#1c1c1c;margin:0 16px 8px;padding:16px;border-radius:18px;border:1px solid #2e2e2e;display:none;flex-direction:column;gap:10px;align-items:center}
+#setup.show{display:flex}
+#setup input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #333;background:#121212;color:#fff;font-size:0.95rem;outline:none}
+#setup button.save-btn{width:100%;padding:12px;border-radius:12px;border:none;background:#fff;color:#000;font-weight:600;cursor:pointer}
+#chat{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:18px;scroll-behavior:smooth}
+.wel{margin:auto;text-align:center;max-width:420px;padding-bottom:30px;display:flex;flex-direction:column;align-items:center}
+.orb{width:46px;height:46px;margin-bottom:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#34d399,#059669);box-shadow:0 0 25px rgba(16,163,127,0.35)}
+.intro{color:#a3a3a3;font-size:0.92rem;margin-bottom:8px}
+.title{font-size:1.45rem;font-weight:600;color:#fff;line-height:1.4;margin-bottom:16px}
+.msg{max-width:85%;line-height:1.65;font-size:0.97rem;white-space:pre-wrap;word-wrap:break-word}
+.u{background:#262626;color:#fff;padding:11px 16px;border-radius:20px;border-bottom-right-radius:4px;align-self:flex-start}
+.a{color:#e5e5e5;padding:4px 2px;align-self:flex-end;width:100%;max-width:100%}
+.bar-wrap{padding:10px 16px 22px;background:#141414}
+#bar{max-width:760px;margin:0 auto;background:#212121;border:1px solid #303030;border-radius:26px;padding:6px 14px;display:flex;align-items:center;gap:8px}
+#bar input{flex:1;background:transparent;border:none;color:#fff;padding:8px 4px;font-size:1rem;outline:none}
+#bar button{width:34px;height:34px;border-radius:50%;border:none;background:#fff;color:#000;font-weight:bold;font-size:1.1rem;cursor:pointer;flex-shrink:0}
 </style>
 </head>
 <body>
 <header>
-  <b>نَبراس AI</b>
-  <div>
-    <button onclick="location.reload()" style="background:none;border:none;color:#aaa;font-size:20px;margin-left:8px;cursor:pointer">＋</button>
-    <button onclick="document.getElementById('setup').style.display='flex'" style="background:none;border:none;color:#10a37f;font-size:18px;cursor:pointer">⚙️</button>
+  <div class="brand">نَبراس <span>AI</span></div>
+  <div class="actions">
+    <button class="btn-new" onclick="location.reload()">＋</button>
+    <button class="btn-av" id="av" onclick="toggleSetup()">؟</button>
   </div>
 </header>
 <div id="setup">
-  <input id="un" placeholder="اكتب اسمك هنا">
-  <input id="ak" placeholder="الصق مفتاح API هنا">
-  <button onclick="save()">حفظ وبدء الدردشة</button>
+  <div id="g_id_onload" data-client_id="ضع_الرمز_الطويل_هنا" data-callback="onGoogleLogin" data-auto_prompt="false"></div>
+  <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_black" data-text="signin_with" data-size="large"></div>
+  <input id="ak" placeholder="الصق مفتاح Gemini API هنا">
+  <button class="save-btn" onclick="save()">حفظ</button>
 </div>
 <div id="chat">
-  <div id="wel" style="margin:auto;text-align:center;padding:20px">
-    <p style="color:#10a37f;font-weight:600">مرحباً، أنا نَبراس ومطوري هو سليمان كريري</p>
-    <h3 id="wt">ما الذي يدور في بالك اليوم؟</h3>
+  <div class="wel" id="wel">
+    <div class="orb"></div>
+    <div class="intro">مرحباً، أنا نَبراس ومطوري هو سليمان كريري</div>
+    <div class="title" id="wt">ما الذي يدور في بالك اليوم؟</div>
+    <div id="gBtnMain" class="g_id_signin" data-type="standard" data-shape="pill" data-theme="filled_black" data-text="signin_with" data-size="large"></div>
   </div>
 </div>
-<div id="bar">
-  <input id="mi" placeholder="اسأل نَبراس...">
-  <button onclick="go()">↑</button>
+<div class="bar-wrap">
+  <div id="bar">
+    <input id="mi" placeholder="اسأل نَبراس أي شيء...">
+    <button onclick="go()">↑</button>
+  </div>
 </div>
 <script>
-let n=localStorage.getItem('n')||'',k=localStorage.getItem('k')||'',hist=[];
-document.getElementById('un').value=n;document.getElementById('ak').value=k;
-if(n&&k){document.getElementById('setup').style.display='none';document.getElementById('wt').innerText='أهلاً يا '+n+'، ما الذي يدور في بالك اليوم؟';}
-function save(){n=document.getElementById('un').value.trim();k=document.getElementById('ak').value.trim();localStorage.setItem('n',n);localStorage.setItem('k',k);document.getElementById('setup').style.display='none';if(n&&document.getElementById('wt'))document.getElementById('wt').innerText='أهلاً يا '+n+'، ما الذي يدور في بالك اليوم؟';}
+let n=localStorage.getItem('n')||'',pic=localStorage.getItem('pic')||'',k=localStorage.getItem('k')||'',hist=[];
+document.getElementById('ak').value=k;
+function parseJwt(token){
+  let b=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  return JSON.parse(decodeURIComponent(atob(b).split('').map(c=>'%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+}
+function onGoogleLogin(res){
+  let data=parseJwt(res.credential);
+  n=data.given_name||data.name||'';pic=data.picture||'';
+  localStorage.setItem('n',n);localStorage.setItem('pic',pic);
+  ui();
+}
+function ui(){
+  if(n){
+    document.getElementById('av').innerHTML=pic?`<img src="${pic}">`:n.charAt(0);
+    if(document.getElementById('wt'))document.getElementById('wt').innerText='أهلاً يا '+n+'، ما الذي يدور في بالك اليوم؟';
+    if(document.getElementById('gBtnMain'))document.getElementById('gBtnMain').style.display='none';
+  }
+  if(!k)document.getElementById('setup').classList.add('show');
+}
+ui();
+function toggleSetup(){document.getElementById('setup').classList.toggle('show');}
+function save(){
+  k=document.getElementById('ak').value.trim();localStorage.setItem('k',k);
+  document.getElementById('setup').classList.remove('show');ui();
+}
 async function go(){
   let t=document.getElementById('mi').value.trim();if(!t)return;
-  if(!k)return alert('اضغط ⚙️ في الأعلى وضع مفتاح API أولاً');
+  if(!k){document.getElementById('setup').classList.add('show');return;}
   let c=document.getElementById('chat');if(document.getElementById('wel'))c.innerHTML='';
   c.innerHTML+=`<div class="msg u">${t}</div>`;document.getElementById('mi').value='';
-  let id='m'+Date.now();c.innerHTML+=`<div class="msg a" id="${id}">جاري التفكير...</div>`;
+  let id='m'+Date.now();c.innerHTML+=`<div class="msg a" id="${id}">...</div>`;
   c.scrollTop=c.scrollHeight;
-  let sys='أنت نَبراس، مساعد ذكي ومتطور ومطورك هو سليمان كريري. اسم المستخدم '+n+'. أجب بذكاء ووضوح وتنظيم:\n';
+  let sys='أنت نَبراس، مساعد ذكي ومتطور ومطورك هو سليمان كريري. اسم المستخدم '+n+'. أجب بذكاء ووضوح:\n';
   hist.push({role:'user',parts:[{text:(hist.length===0?sys:'')+t}]});
   let h=['generativelanguage','googleapis','com'].join('.');
   try{
@@ -68,4 +109,5 @@ async function go(){
 </script>
 </body>
 </html>
+
 
