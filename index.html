@@ -1,55 +1,122 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl" id="htmlTag">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suliman AI Study Assistant</title>
+  <title>مساعد سليمان الدراسي | Suliman AI</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #1e293b; padding: 15px; font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-    .reset-btn { background: #475569; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    header { background: #1e293b; padding: 15px; font-weight: bold; font-size: 1.05rem; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .header-btns { display: flex; gap: 6px; }
+    .top-btn { background: #475569; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+    .lang-btn { background: #0ea5e9; }
     .tools { display: flex; gap: 8px; padding: 10px; justify-content: center; background: #1e293b; flex-wrap: wrap; }
     .tools button { background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
     #chat { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-    .msg { padding: 12px; border-radius: 12px; max-width: 80%; line-height: 1.5; white-space: pre-wrap; }
-    .user { background: #2563eb; align-self: flex-end; }
-    .ai { background: #334155; align-self: flex-start; }
+    .msg { padding: 12px; border-radius: 12px; max-width: 82%; line-height: 1.6; white-space: pre-wrap; }
+    .user { background: #2563eb; align-self: flex-start; }
+    .ai { background: #334155; align-self: flex-end; }
+    [dir="ltr"] .user { align-self: flex-end; }
+    [dir="ltr"] .ai { align-self: flex-start; }
     .input-area { display: flex; padding: 10px; background: #1e293b; gap: 8px; }
-    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 1rem; }
     button.send { background: #10b981; color: white; border: none; padding: 0 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
   <header>
-    <span>🎓 Suliman AI Study</span>
-    <button class="reset-btn" onclick="resetKey()">🔑 API Key</button>
+    <span id="appTitle">🎓 مساعد سليمان الدراسي</span>
+    <div class="header-btns">
+      <button class="top-btn lang-btn" onclick="toggleLang()" id="langBtn">🌐 English</button>
+      <button class="top-btn" onclick="resetKey()" id="keyBtn">🔑 المفتاح</button>
+    </div>
   </header>
   <div class="tools">
-    <button onclick="setPrompt('Summarize this lesson into key bullet points: ')">📝 Summarize</button>
-    <button onclick="setPrompt('Explain this concept in simple terms: ')">💡 Explain</button>
-    <button onclick="setPrompt('Create a quick 5-question quiz about: ')">❓ Quick Quiz</button>
-    <button onclick="setPrompt('Organize a study schedule for: ')">📅 Study Plan</button>
+    <button onclick="useTool('sum')" id="btnSum">📝 تلخيص درس</button>
+    <button onclick="useTool('exp')" id="btnExp">💡 شرح مبسط</button>
+    <button onclick="useTool('quiz')" id="btnQuiz">❓ اختبار سريع</button>
+    <button onclick="useTool('plan')" id="btnPlan">📅 جدول دراسة</button>
   </div>
   <div id="chat">
-    <div class="msg ai">Welcome Suliman! Choose a study tool above or type your question below to get started.</div>
+    <div class="msg ai" id="welcomeMsg">أهلاً بك يا سليمان! اختر أداة من الأعلى أو اكتب سؤالك الدراسي بالعربية أو الإنجليزية للبدء.</div>
   </div>
   <div class="input-area">
-    <input type="text" id="userInput" placeholder="Ask a question or paste your lesson text here...">
-    <button class="send" onclick="sendMessage()">Send</button>
+    <input type="text" id="userInput" placeholder="اكتب سؤالك أو الصق نص الدرس هنا...">
+    <button class="send" onclick="sendMessage()" id="sendBtn">إرسال</button>
   </div>
 
   <script>
-    function setPrompt(text) {
+    let currentLang = 'ar';
+
+    const uiText = {
+      ar: {
+        dir: 'rtl',
+        title: '🎓 مساعد سليمان الدراسي',
+        langBtn: '🌐 English',
+        keyBtn: '🔑 المفتاح',
+        sum: '📝 تلخيص درس',
+        exp: '💡 شرح مبسط',
+        quiz: '❓ اختبار سريع',
+        plan: '📅 جدول دراسة',
+        placeholder: 'اكتب سؤالك أو الصق نص الدرس هنا...',
+        send: 'إرسال',
+        thinking: 'جاري التفكير...',
+        prompts: {
+          sum: 'لخّص لي هذا الدرس في نقاط واضحة: ',
+          exp: 'اشرح لي هذا المفهوم بأسلوب مبسط: ',
+          quiz: 'اصنع لي اختباراً قصيراً من 5 أسئلة حول: ',
+          plan: 'نظّم لي جدولاً دراسياً لـ: '
+        }
+      },
+      en: {
+        dir: 'ltr',
+        title: '🎓 Suliman AI Study',
+        langBtn: '🌐 عربي',
+        keyBtn: '🔑 API Key',
+        sum: '📝 Summarize',
+        exp: '💡 Explain',
+        quiz: '❓ Quick Quiz',
+        plan: '📅 Study Plan',
+        placeholder: 'Ask a question or paste your lesson text here...',
+        send: 'Send',
+        thinking: 'Thinking...',
+        prompts: {
+          sum: 'Summarize this lesson into key bullet points: ',
+          exp: 'Explain this concept in simple terms: ',
+          quiz: 'Create a quick 5-question quiz about: ',
+          plan: 'Organize a study schedule for: '
+        }
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const t = uiText[currentLang];
+      document.getElementById('htmlTag').setAttribute('dir', t.dir);
+      document.getElementById('htmlTag').setAttribute('lang', currentLang);
+      document.getElementById('appTitle').innerText = t.title;
+      document.getElementById('langBtn').innerText = t.langBtn;
+      document.getElementById('keyBtn').innerText = t.keyBtn;
+      document.getElementById('btnSum').innerText = t.sum;
+      document.getElementById('btnExp').innerText = t.exp;
+      document.getElementById('btnQuiz').innerText = t.quiz;
+      document.getElementById('btnPlan').innerText = t.plan;
+      document.getElementById('userInput').placeholder = t.placeholder;
+      document.getElementById('sendBtn').innerText = t.send;
+    }
+
+    function useTool(type) {
       const input = document.getElementById('userInput');
-      input.value = text;
+      input.value = uiText[currentLang].prompts[type];
       input.focus();
     }
 
     function resetKey() {
-      const newKey = prompt('Enter your Gemini API Key:');
+      const msg = currentLang === 'ar' ? 'أدخل مفتاح Gemini API:' : 'Enter your Gemini API Key:';
+      const newKey = prompt(msg);
       if (newKey) {
         localStorage.setItem('gemini_key', newKey.trim());
-        alert('API Key saved successfully!');
+        alert(currentLang === 'ar' ? 'تم حفظ المفتاح بنجاح!' : 'API Key saved successfully!');
       }
     }
 
@@ -59,30 +126,37 @@
       const text = input.value.trim();
       if (!text) return;
 
-      chat.innerHTML += `<div class="msg user">${text}</div>`;
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg user';
+      userDiv.innerText = text;
+      chat.appendChild(userDiv);
       input.value = '';
 
       let apiKey = localStorage.getItem('gemini_key');
       if (!apiKey) {
-        apiKey = prompt('Enter your free Gemini API Key to activate the AI:');
+        apiKey = prompt(currentLang === 'ar' ? 'أدخل مفتاح Gemini API المجاني:' : 'Enter your free Gemini API Key:');
         if (apiKey) localStorage.setItem('gemini_key', apiKey.trim());
       }
 
       const loading = document.createElement('div');
       loading.className = 'msg ai';
-      loading.innerText = 'Thinking...';
+      loading.innerText = uiText[currentLang].thinking;
       chat.appendChild(loading);
       chat.scrollTop = chat.scrollHeight;
 
       const domain = ['generativelanguage', 'googleapis', 'com'].join('.');
-      const fullUrl = 'https://' + domain + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + apiKey;
+      const fullUrl = 'https://' + domain + '/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + apiKey;
+
+      const systemPrompt = currentLang === 'ar' 
+        ? "أنت مساعد دراسي ذكي ومختص. أجب باللغة العربية بشكل منظم وواضح ومفيد: " 
+        : "You are a smart, dedicated AI study assistant. Reply in English clearly and helpfully: ";
 
       try {
         const res = await fetch(fullUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: "You are a smart, dedicated AI study assistant. Reply in the same language the user uses (Arabic or English). Provide clear, well-structured answers: " + text }] }]
+            contents: [{ parts: [{ text: systemPrompt + text }] }]
           })
         });
         const data = await res.json();
