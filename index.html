@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suliman AI Study Assistant</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1e293b; padding: 15px; text-align: center; font-weight: bold; font-size: 1.2rem; border-bottom: 1px solid #334155; }
+    .tools { display: flex; gap: 8px; padding: 10px; justify-content: center; background: #1e293b; flex-wrap: wrap; }
+    .tools button { background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+    #chat { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { padding: 12px; border-radius: 12px; max-width: 80%; line-height: 1.5; white-space: pre-wrap; }
+    .user { background: #2563eb; align-self: flex-end; }
+    .ai { background: #334155; align-self: flex-start; }
+    .input-area { display: flex; padding: 10px; background: #1e293b; gap: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; }
+    button.send { background: #10b981; color: white; border: none; padding: 0 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>🎓 Suliman AI Study Assistant</header>
+  <div class="tools">
+    <button onclick="setPrompt('Summarize this lesson into key bullet points: ')">📝 Summarize</button>
+    <button onclick="setPrompt('Explain this concept in simple terms: ')">💡 Explain</button>
+    <button onclick="setPrompt('Create a quick 5-question quiz about: ')">❓ Quick Quiz</button>
+    <button onclick="setPrompt('Organize a study schedule for: ')">📅 Study Plan</button>
+  </div>
+  <div id="chat">
+    <div class="msg ai">Welcome Suliman! Choose a study tool above or type your question below to get started.</div>
+  </div>
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Ask a question or paste your lesson text here...">
+    <button class="send" onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    function setPrompt(text) {
+      const input = document.getElementById('userInput');
+      input.value = text;
+      input.focus();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('userInput');
+      const chat = document.getElementById('chat');
+      const text = input.value.trim();
+      if (!text) return;
+
+      chat.innerHTML += `<div class="msg user">${text}</div>`;
+      input.value = '';
+
+      let apiKey = localStorage.getItem('gemini_key');
+      if (!apiKey) {
+        apiKey = prompt('Enter your free Gemini API Key to activate the AI:');
+        if (apiKey) localStorage.setItem('gemini_key', apiKey.trim());
+      }
+
+      const loading = document.createElement('div');
+      loading.className = 'msg ai';
+      loading.innerText = 'Thinking...';
+      chat.appendChild(loading);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const res = await fetch(`https://googleapis.com{apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "You are a smart, dedicated AI study assistant. Provide clear, well-structured, and helpful answers: " + text }] }]
+          })
+        });
+        const data = await res.json();
+        loading.innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Please verify your API key is correct.';
+      } catch (e) {
+        loading.innerText = 'Connection error. Please try again.';
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
