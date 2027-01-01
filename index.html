@@ -2,169 +2,31 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>نَبراس AI</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #0f172a 0%, #050811 100%); color: #f8fafc; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-  header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; background: rgba(10, 15, 30, 0.85); border-bottom: 1px solid #1e293b; z-index: 10; }
-  .h-right { display: flex; align-items: center; gap: 12px; }
-  .brand { font-weight: 700; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 6px; }
-  .brand span { font-size: 0.72rem; background: #1e3a8a; color: #93c5fd; padding: 2px 8px; border-radius: 12px; }
-  .actions { display: flex; align-items: center; gap: 10px; }
-  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #1e293b; background: #0f172a; color: #cbd5e1; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .btn-av { width: 34px; height: 34px; border-radius: 50%; border: none; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer; overflow: hidden; padding: 0; display: flex; align-items: center; justify-content: center; }
-  .btn-av img { width: 100%; height: 100%; object-fit: cover; }
-
-  #drawerOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; z-index: 40; }
-  #drawerOverlay.open { display: block; }
-  #drawer { position: fixed; top: 0; bottom: 0; right: -280px; width: 270px; background: #090d16; border-left: 1px solid #1e293b; padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: 0.25s ease; z-index: 50; }
-  #drawer.open { right: 0; }
-  .new-chat-full { width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid #1e3a8a; background: #0f172a; color: #fff; font-weight: 600; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-  .hist-label { font-size: 0.78rem; color: #64748b; padding: 4px 6px; }
-  #histList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-  .hist-item { padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; color: #cbd5e1; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .hist-item:hover, .hist-item.active { background: #1e293b; color: #fff; }
-  .hist-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-  .del-btn { background: none; border: none; color: #64748b; font-size: 0.9rem; cursor: pointer; padding: 2px 6px; }
-
-  #setup { background: #0f172a; margin: 8px 16px; padding: 16px; border-radius: 18px; border: 1px solid #1e3a8a; display: none; flex-direction: column; gap: 10px; align-items: center; }
-  #setup.show { display: flex; }
-  #setup input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #1e293b; background: #050811; color: #fff; font-size: 0.95rem; outline: none; }
-  #setup button.save-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
-
-  #chat { flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth; }
-  .wel { margin: auto; text-align: center; max-width: 420px; padding-bottom: 20px; display: flex; flex-direction: column; align-items: center; }
-  .orb { width: 48px; height: 48px; margin-bottom: 14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #3b82f6, #1e3a8a); box-shadow: 0 0 28px rgba(37, 99, 235, 0.45); }
-  .intro { color: #93c5fd; font-size: 0.92rem; margin-bottom: 8px; }
-  .title { font-size: 1.4rem; font-weight: 600; color: #fff; line-height: 1.4; margin-bottom: 18px; }
-  .msg { max-width: 85%; line-height: 1.7; font-size: 0.97rem; white-space: pre-wrap; word-wrap: break-word; }
-  .u { background: #1e293b; color: #fff; padding: 11px 16px; border-radius: 20px; border-bottom-right-radius: 4px; align-self: flex-start; border: 1px solid #334155; }
-  .u img { max-width: 180px; border-radius: 12px; display: block; margin-bottom: 8px; }
-  .a { color: #e2e8f0; padding: 4px 2px; align-self: flex-end; width: 100%; max-width: 100%; }
-  .a b { color: #60a5fa; font-weight: 700; }
-
-  .bar-wrap { padding: 8px 16px 20px; background: #050811; }
-  #imgPreviewBox { max-width: 760px; margin: 0 auto 8px; display: none; align-items: center; gap: 10px; background: #0f172a; padding: 8px 12px; border-radius: 14px; border: 1px solid #1e3a8a; }
-  #imgPreviewBox.show { display: flex; }
-  #imgPreviewBox img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
-  #bar { max-width: 760px; margin: 0 auto; background: #0f172a; border: 1px solid #1e293b; border-radius: 26px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
-  #bar input[type="text"] { flex: 1; background: transparent; border: none; color: #fff; padding: 8px 4px; font-size: 1rem; outline: none; }
-  .cam-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #1e293b; color: #93c5fd; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .send-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #2563eb; color: #fff; font-weight: bold; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; }
-</style>
-</head>
-<body>
-
-<div id="drawerOverlay" onclick="toggleDrawer(false)"></div>
-<div id="drawer">
-  <button class="new-chat-full" onclick="startNewChat()"><span>محادثة جديدة</span><span>✎</span></button>
-  <div class="hist-label">المحادثات السابقة</div>
-  <div id="histList"></div>
-</div>
-
-<header>
-  <div class="h-right">
-    <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
-    <div class="brand">نَبراس <span>AI</span></div>
-  </div>
-  <div class="actions">
-    <button class="icon-btn" onclick="startNewChat()">＋</button>
-    <button class="btn-av" id="av" onclick="toggleSetup()">؟</button>
-  </div>
-</header>
-
-<div id="setup">
-  <div id="gBtnSetup"></div>
-  <input id="ak" placeholder="الصق مفتاح Gemini API هنا">
-  <button class="save-btn" onclick="save()">حفظ</button>
-</div>
-
-<div id="chat"></div>
-
-<div class="bar-wrap">
-  <div id="imgPreviewBox">
-    <img id="imgPrev" src="">
-    <span style="font-size:0.85rem;color:#93c5fd;flex:1">تم إرفاق صورة</span>
-    <button onclick="clearImg()" style="background:none;border:none;color:#ef4444;font-size:1rem;cursor:pointer">✕</button>
-  </div>
-  <div id="bar">
-    <input type="file" id="fileInp" accept="image/*" style="display:none" onchange="handleImg(event)">
-    <button class="cam-btn" onclick="document.getElementById('fileInp').click()">📷</button>
-    <input type="text" id="mi" placeholder="اسأل نَبراس أو ارفع صورة...">
-    <button class="send-btn" onclick="go()">↑</button>
-  </div>
-</div>
-
-<script>
-  const CLIENT_ID = "103901174809-ctuele3k33ra5401pdue0g6vujq3e78t.apps." + "googleusercontent.com";
-  let n = localStorage.getItem('n') || '';
-  let pic = localStorage.getItem('pic') || '';
-  let k = localStorage.getItem('k') || '';
-  let sessions = JSON.parse(localStorage.getItem('nb_sessions') || '[]');
-  let curId = null;
-  let hist = [];
-  let selImg = null;
-
-  document.getElementById('ak').value = k;
-
-  function formatText(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\*/g, '');
-  }
-
-  function parseJwt(t) {
-    let b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(decodeURIComponent(atob(b).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
-  }
-
-  function onGoogleLogin(res) {
-    let d = parseJwt(res.credential);
-    n = d.given_name || d.name || '';
-    pic = d.picture || '';
-    localStorage.setItem('n', n);
-    localStorage.setItem('pic', pic);
-    ui();
-  }
-
-  function ui() {
-    if (n) {
-      document.getElementById('av').innerHTML = pic ? `<img src="${pic}">` : n.charAt(0);
-      if (document.getElementById('wt')) document.getElementById('wt').innerText = 'أهلاً يا ' + n + '، ما الذي يدور في بالك اليوم؟';
-      if (document.getElementById('gBtnMain')) document.getElementById('gBtnMain').style.display = 'none';
-    }
-    if (!k) document.getElementById('setup').classList.add('show');
-  }
-
-  function renderWelcome() {
-    document.getElementById('chat').innerHTML = `
-      <div class="wel" id="wel">
-        <div class="orb"></div>
-        <div class="intro">مرحباً، أنا نَبراس ومطوري هو سليمان يحيى كريري</div>
-        <div class="title" id="wt">${n ? 'أهلاً يا ' + n + '، ما الذي يدور في بالك اليوم؟' : 'ما الذي يدور في بالك اليوم؟'}</div>
-        <div id="gBtnMain" style="${n ? 'display:none' : ''}"></div>
-      </div>`;
-    if (window.google && !n && document.getElementById('gBtnMain')) {
-      google.accounts.id.renderButton(document.getElementById('gBtnMain'), { theme: 'filled_black', size: 'large', shape: 'pill' });
-    }
-  }
-
-  function renderDrawer() {
-    document.getElementById('histList').innerHTML = sessions.map(s => `
-      <div class="hist-item ${s.id === curId ? 'active' : ''}" onclick="loadSession('${s.id}')">
-        <span class="hist-title">${s.title}</span>
-        <button class="del-btn" onclick="deleteSession(event, '${s.id}')">✕</button>
-      </div>`).join('');
-  }
-
-  function startNewChat() {
-    curId = null;
-    hist = [];
-    clearImg();
-    renderWelcome();
-    renderDrawer();
-    toggleDrawer(false);
-  }
-
-  function loadSession(id) {
-    const s = sessions.find(x => x.id === id);
-    if (!s) return;
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#05070d;color:#f1f5f9;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  header{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;background:#05070d;border-bottom:1px solid #131c2e}
+  .h-r,.acts{display:flex;align-items:center;gap:10px}
+  .brand{font-weight:700;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:6px}
+  .brand span{font-size:.72rem;background:#0d1b36;color:#60a5fa;padding:2px 8px;border-radius:12px;border:1px solid #1e3a8a}
+  .ibtn{width:34px;height:34px;border-radius:50%;border:1px solid #1e293b;background:#0a1120;color:#cbd5e1;font-size:1.1rem;cursor:pointer}
+  .av{width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;font-weight:700;cursor:pointer;overflow:hidden;padding:0}
+  .av img{width:100%;height:100%;object-fit:cover}
+  #ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;z-index:40}
+  #ov.open{display:block}
+  #drw{position:fixed;top:0;bottom:0;right:-280px;width:270px;background:#070c18;border-left:1px solid #1e293b;padding:16px;display:flex;flex-direction:column;gap:12px;transition:.25s;z-index:50}
+  #drw.open{right:0}
+  .nc{width:100%;padding:11px 14px;border-radius:12px;border:1px solid #1e3a8a;background:#0d1b36;color:#fff;font-weight:600;cursor:pointer;display:flex;justify-content:space-between}
+  #hl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+  .hi{padding:10px 12px;border-radius:10px;font-size:.88rem;color:#cbd5e1;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .hi:hover,.hi.act{background:#12234d;color:#fff}
+  .ht{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .db{background:none;border:none;color:#64748b;cursor:pointer;padding:2px 6px}
+  #stp{background:#0a1120;margin:10px 16px 0;padding:16px;border-radius:18px;border:1px solid #1e3a8a;display:none;flex-direction:column;gap:10px}
+  #stp.show{display:flex}
+  #stp input{width:100%;padding:12px;border-radius:12px;border:1px solid #1e293b;background:#05070d;color:#fff;outline:none}
+  .sbtn{width:100%;padding:12px;border-radius:12px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+  #chat{flex:1
