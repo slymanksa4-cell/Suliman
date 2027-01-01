@@ -96,6 +96,10 @@ function save(){
   k=document.getElementById('ak').value.trim();localStorage.setItem('k',k);
   document.getElementById('setup').classList.remove('show');ui();
 }
+async function callGemini(model, h){
+  let r=await fetch('https://'+h+'/v1beta/models/'+model+':generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:hist})});
+  return await r.json();
+}
 async function go(){
   let t=document.getElementById('mi').value.trim();if(!t)return;
   if(!k){document.getElementById('setup').classList.add('show');return;}
@@ -107,8 +111,8 @@ async function go(){
   hist.push({role:'user',parts:[{text:(hist.length===0?sys:'')+t}]});
   let h=['generativelanguage','googleapis','com'].join('.');
   try{
-    let r=await fetch('https://'+h+'/v1beta/models/gemini-3.5-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:hist})});
-    let d=await r.json();
+    let d=await callGemini('gemini-3.5-flash',h);
+    if(d.error){d=await callGemini('gemini-3.5-flash-lite',h);}
     if(d.error){document.getElementById(id).innerText=d.error.message;hist.pop();}
     else{let rep=d.candidates[0].content.parts[0].text;document.getElementById(id).innerText=rep;hist.push({role:'model',parts:[{text:rep}]});}
   }catch(e){document.getElementById(id).innerText=e.message;hist.pop();}
